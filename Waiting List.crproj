@@ -1,0 +1,18 @@
+<project outputDir="D:\Visual Studio Projects\C#\Waiting List\bin\Release\Confused" baseDir="D:\Visual Studio Projects\C#\Waiting List\bin\Release" xmlns="http://confuser.codeplex.com">
+  <rule pattern="true" inherit="false">
+    <protection id="anti debug" />
+    <protection id="anti dump" />
+    <protection id="anti ildasm" />
+    <protection id="anti tamper" />
+    <protection id="constants" />
+    <protection id="ctrl flow" />
+    <protection id="harden" />
+    <protection id="invalid metadata" />
+    <protection id="ref proxy" />
+    <protection id="resources" />
+    <protection id="typescramble" />
+    <protection id="rename" />
+  </rule>
+  <packer id="compressor" />
+  <module path="Waiting List.exe" />
+</project>
