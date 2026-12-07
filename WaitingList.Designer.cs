@@ -42,11 +42,7 @@
             this.ReservationArrivedButton = new System.Windows.Forms.Button();
             this.MenuStrip = new System.Windows.Forms.MenuStrip();
             this.ReservationsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.SaveToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.LoadToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.ClearAllToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.OptionsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.AutosaveToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             ((System.ComponentModel.ISupportInitialize)(this.ReservationGrid)).BeginInit();
             this.MenuStrip.SuspendLayout();
             this.SuspendLayout();
@@ -197,8 +193,7 @@
             // MenuStrip
             // 
             this.MenuStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.ReservationsToolStripMenuItem,
-            this.OptionsToolStripMenuItem});
+            this.ReservationsToolStripMenuItem});
             this.MenuStrip.Location = new System.Drawing.Point(0, 0);
             this.MenuStrip.Name = "MenuStrip";
             this.MenuStrip.Size = new System.Drawing.Size(933, 24);
@@ -208,26 +203,10 @@
             // ReservationsToolStripMenuItem
             // 
             this.ReservationsToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.SaveToolStripMenuItem,
-            this.LoadToolStripMenuItem,
             this.ClearAllToolStripMenuItem});
             this.ReservationsToolStripMenuItem.Name = "ReservationsToolStripMenuItem";
             this.ReservationsToolStripMenuItem.Size = new System.Drawing.Size(85, 20);
             this.ReservationsToolStripMenuItem.Text = "Reservations";
-            // 
-            // SaveToolStripMenuItem
-            // 
-            this.SaveToolStripMenuItem.Name = "SaveToolStripMenuItem";
-            this.SaveToolStripMenuItem.Size = new System.Drawing.Size(116, 22);
-            this.SaveToolStripMenuItem.Text = "Save";
-            this.SaveToolStripMenuItem.Click += new System.EventHandler(this.SaveToolStripMenuItem_Click);
-            // 
-            // LoadToolStripMenuItem
-            // 
-            this.LoadToolStripMenuItem.Name = "LoadToolStripMenuItem";
-            this.LoadToolStripMenuItem.Size = new System.Drawing.Size(116, 22);
-            this.LoadToolStripMenuItem.Text = "Load";
-            this.LoadToolStripMenuItem.Click += new System.EventHandler(this.LoadToolStripMenuItem_Click);
             // 
             // ClearAllToolStripMenuItem
             // 
@@ -235,21 +214,6 @@
             this.ClearAllToolStripMenuItem.Size = new System.Drawing.Size(116, 22);
             this.ClearAllToolStripMenuItem.Text = "Clear all";
             this.ClearAllToolStripMenuItem.Click += new System.EventHandler(this.ClearAllToolStripMenuItem_Click);
-            // 
-            // OptionsToolStripMenuItem
-            // 
-            this.OptionsToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.AutosaveToolStripMenuItem});
-            this.OptionsToolStripMenuItem.Name = "OptionsToolStripMenuItem";
-            this.OptionsToolStripMenuItem.Size = new System.Drawing.Size(61, 20);
-            this.OptionsToolStripMenuItem.Text = "Options";
-            // 
-            // AutosaveToolStripMenuItem
-            // 
-            this.AutosaveToolStripMenuItem.Name = "AutosaveToolStripMenuItem";
-            this.AutosaveToolStripMenuItem.Size = new System.Drawing.Size(123, 22);
-            this.AutosaveToolStripMenuItem.Text = "Autosave";
-            this.AutosaveToolStripMenuItem.Click += new System.EventHandler(this.AutoSaveToolStripMenuItem_Click);
             // 
             // WaitingList
             // 
@@ -268,7 +232,6 @@
             this.Name = "WaitingList";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Waiting List";
-            this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.WaitingList_FormClosing);
             this.Load += new System.EventHandler(this.WaitingList_Load);
             ((System.ComponentModel.ISupportInitialize)(this.ReservationGrid)).EndInit();
             this.MenuStrip.ResumeLayout(false);
@@ -292,11 +255,7 @@
         private System.Windows.Forms.DataGridViewTextBoxColumn TimeSeatedColumn;
         private System.Windows.Forms.MenuStrip MenuStrip;
         private System.Windows.Forms.ToolStripMenuItem ReservationsToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem SaveToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem LoadToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem ClearAllToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem OptionsToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem AutosaveToolStripMenuItem;
     }
 }
 

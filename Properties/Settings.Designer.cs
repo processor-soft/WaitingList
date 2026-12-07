@@ -34,29 +34,5 @@ namespace Waiting_List.Properties {
                 this["savedReservations"] = value;
             }
         }
-        
-        [global::System.Configuration.UserScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("False")]
-        public bool isAutosaveEnabled {
-            get {
-                return ((bool)(this["isAutosaveEnabled"]));
-            }
-            set {
-                this["isAutosaveEnabled"] = value;
-            }
-        }
-        
-        [global::System.Configuration.UserScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("0")]
-        public int autosaveInterval {
-            get {
-                return ((int)(this["autosaveInterval"]));
-            }
-            set {
-                this["autosaveInterval"] = value;
-            }
-        }
     }
 }

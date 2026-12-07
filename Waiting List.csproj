@@ -64,12 +64,6 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="AutoSaveConfig.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="AutoSaveConfig.Designer.cs">
-      <DependentUpon>AutoSaveConfig.cs</DependentUpon>
-    </Compile>
     <Compile Include="CompressDecompressString.cs" />
     <Compile Include="ReservationData.cs">
       <SubType>Form</SubType>
@@ -85,9 +79,6 @@
     </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <EmbeddedResource Include="AutoSaveConfig.resx">
-      <DependentUpon>AutoSaveConfig.cs</DependentUpon>
-    </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
