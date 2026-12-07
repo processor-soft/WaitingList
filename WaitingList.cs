@@ -4,7 +4,6 @@ using System;
 using System.Text;
 using System.Windows.Forms;
 using System.Xml;
-using System.Threading;
 
 #if DebugXmlSaveLoad
 using System.Diagnostics;
@@ -12,17 +11,13 @@ using System.Diagnostics;
 
 namespace Waiting_List {
     public partial class WaitingList : Form {
-        private ReservationData ReservationDataForm = new ReservationData();
-        private AutoSaveConfig AutoSaveConfigForm = new AutoSaveConfig();
         #region Autosave
-        private Thread AutoSaveThread;
-        private bool AutoSaveThreadIsSuspended;
-        private void AutoSave() {
-            int delay = Properties.Settings.Default.autosaveInterval * 1000;
-            while (true) {
-                while (AutoSaveThreadIsSuspended) { Thread.Sleep(250); }
-                SaveReservationGrid();
-                Thread.Sleep(delay);
+        private readonly Timer AutoSaveTimer = new Timer();
+        private void ApplyAutoSaveSettings() {
+            AutoSaveTimer.Stop();
+            if (Properties.Settings.Default.isAutosaveEnabled && Properties.Settings.Default.autosaveInterval > 0) {
+                AutoSaveTimer.Interval = Properties.Settings.Default.autosaveInterval * 1000;
+                AutoSaveTimer.Start();
             }
         }
         #endregion
@@ -30,27 +25,47 @@ namespace Waiting_List {
             InitializeComponent();
         }
         private void AddReservationButton_Click(object sender, EventArgs e) {
-            if (ReservationDataForm.ShowDialog() != DialogResult.OK) return;
-            DateTime dtp = ReservationDataForm.ReservationDateTime.Value;
-            string[] row = {
-                $"{dtp:MMMM dd, yyyy}",
-                ReservationDataForm.ReservationName.Text,
-                $"{dtp:hh:mm tt (HH:mm)}",
-                ReservationDataForm.ReservationPeopleCount.Text,
-                ReservationDataForm.ReservationPhoneNumber.Text,
-                "Not seated"
-            };
-            ReservationGrid.Rows.Add(row);
+            using (var reservationForm = new ReservationData()) {
+                if (reservationForm.ShowDialog(this) != DialogResult.OK) return;
+                DateTime dtp = reservationForm.ReservationDateTime.Value;
+                string[] row = {
+                    $"{dtp:MMMM dd, yyyy}",
+                    reservationForm.ReservationName.Text,
+                    $"{dtp:hh:mm tt (HH:mm)}",
+                    reservationForm.ReservationPeopleCount.Text,
+                    reservationForm.ReservationPhoneNumber.Text,
+                    "Not seated"
+                };
+                ReservationGrid.Rows.Add(row);
+            }
+        }
+
+        private int GetSelectedReservationIndex() {
+            if (ReservationGrid.SelectedCells.Count == 0) return -1;
+            int idx = ReservationGrid.SelectedCells[0].RowIndex;
+            if (idx < 0 || ReservationGrid.Rows[idx].IsNewRow) return -1;
+            return idx;
+        }
+
+        private void ShowSelectReservationMessage() {
+            MessageBox.Show("Select a reservation first.", "Waiting List", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
 
         private void DeleteReservationButton_Click(object sender, EventArgs e) {
-            int idx = ReservationGrid.SelectedCells[0].RowIndex;
-            if ((idx == -1) || (idx >= ReservationGrid.RowCount - 1)) MessageBox.Show("You cannot do that.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            int idx = GetSelectedReservationIndex();
+            if (idx == -1) {
+                ShowSelectReservationMessage();
+                return;
+            }
             ReservationGrid.Rows.RemoveAt(idx);
         }
 
         private void ReservationArrivedButton_Click(object sender, EventArgs e) {
-            int idx = ReservationGrid.SelectedCells[0].RowIndex;
+            int idx = GetSelectedReservationIndex();
+            if (idx == -1) {
+                ShowSelectReservationMessage();
+                return;
+            }
             ReservationGrid.Rows[idx].Cells[ReservationGrid.ColumnCount - 1].Value = $"{DateTime.Now:hh:mm tt (HH:mm)}";
         }
 #if DebugXmlSaveLoad
@@ -95,8 +110,13 @@ namespace Waiting_List {
             }
         }
         private void LoadReservationGrid() {
+            string savedReservations = Properties.Settings.Default.savedReservations;
+            if (string.IsNullOrEmpty(savedReservations)) {
+                MessageBox.Show("There are no saved reservations to load.", "Waiting List", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
             ClearReservationGrid();
-            string XmlString = CompressDecompressString.Unzip(Encoding.GetEncoding("ISO-8859-1").GetBytes(Properties.Settings.Default.savedReservations));
+            string XmlString = CompressDecompressString.Unzip(Encoding.GetEncoding("ISO-8859-1").GetBytes(savedReservations));
 #if DebugXmlSaveLoad
             Debug.WriteLine($"Loading the following XML:\n{PrettyXml(XmlString)}");
 #endif
@@ -124,26 +144,27 @@ namespace Waiting_List {
         private void ClearAllToolStripMenuItem_Click(object sender, EventArgs e) => ClearReservationGrid();
 
         private void AutoSaveToolStripMenuItem_Click(object sender, EventArgs e) {
-            AutoSaveThreadIsSuspended = true;
-            if (AutoSaveConfigForm.ShowDialog() != DialogResult.OK) return;
-            Properties.Settings.Default.isAutosaveEnabled = AutoSaveConfigForm.EnableAutosaveCheckBox.Checked;
-            Properties.Settings.Default.autosaveInterval = int.Parse(AutoSaveConfigForm.AutosaveIntervalMaskedEditBox.Text);
-            Properties.Settings.Default.Save();
-            if (Properties.Settings.Default.isAutosaveEnabled) {
-                AutoSaveThreadIsSuspended = false;
-                if (AutoSaveThread.ThreadState == ThreadState.Unstarted) AutoSaveThread.Start();
+            using (var autoSaveForm = new AutoSaveConfig()) {
+                if (autoSaveForm.ShowDialog(this) != DialogResult.OK) return;
+                bool enabled = autoSaveForm.EnableAutosaveCheckBox.Checked;
+                int.TryParse(autoSaveForm.AutosaveIntervalMaskedEditBox.Text.Replace(" ", ""), out int interval);
+                if (enabled && interval <= 0) {
+                    MessageBox.Show("Enter an autosave interval of at least 1 second.", "Waiting List", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+                Properties.Settings.Default.isAutosaveEnabled = enabled;
+                Properties.Settings.Default.autosaveInterval = interval;
+                Properties.Settings.Default.Save();
             }
+            ApplyAutoSaveSettings();
         }
 
         private void WaitingList_FormClosing(object sender, FormClosingEventArgs e) {
-            if (AutoSaveThread.ThreadState == ThreadState.Running) {
-                AutoSaveThread.Abort();
-            }
+            AutoSaveTimer.Stop();
         }
 
         private void WaitingList_Load(object sender, EventArgs e) {
-            AutoSaveThreadIsSuspended = true;
-            AutoSaveThread = new Thread(AutoSave);
+            AutoSaveTimer.Tick += (s, args) => SaveReservationGrid(showSavedMessage: false);
         }
     }
 }
